@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeftIcon, SparkleIcon } from "@/components/icons";
+import CreateTaskDialog from "@/components/projects/create-task-dialog";
 import ProjectTasks from "@/components/projects/project-tasks";
 import PersonChip from "@/components/ui/person-chip";
 import { getProject } from "@/lib/projects";
@@ -61,13 +62,7 @@ async function ProjectDetail({
         </div>
 
         <div className="flex gap-2">
-          {/* TODO : ouvrir la création de tâche */}
-          <button
-            type="button"
-            className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black"
-          >
-            Créer une tâche
-          </button>
+          <CreateTaskDialog members={[project.owner, ...project.members]} />
           {/* TODO : fonctionnalité IA */}
           <button
             type="button"
