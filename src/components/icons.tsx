@@ -46,6 +46,17 @@ export function CommentIcon(props: IconProps) {
   );
 }
 
+export function TeamIcon(props: IconProps) {
+  return (
+    <svg {...base} fill="currentColor" {...props}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 19a6.5 6.5 0 0 1 13 0z" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M16.5 13.2A5.5 5.5 0 0 1 21.5 19H17.4a8 8 0 0 0-2.3-5.3 5.4 5.4 0 0 1 1.4-.5Z" />
+    </svg>
+  );
+}
+
 export function SearchIcon(props: IconProps) {
   return (
     <svg {...base} fill="none" stroke="currentColor" strokeWidth={2} {...props}>

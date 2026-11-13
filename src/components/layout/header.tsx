@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Avatar from "@/components/ui/avatar";
 import MainNav from "./main-nav";
 
 type HeaderProps = {
@@ -18,9 +19,7 @@ export default function Header({ initials }: HeaderProps) {
         <MainNav />
 
         {/* TODO : lien vers le profil / menu utilisateur */}
-        <div className="flex size-[65px] items-center justify-center rounded-full bg-light-orange text-sm">
-          {initials}
-        </div>
+        <Avatar initials={initials} className="size-[65px] text-sm" />
       </div>
     </header>
   );

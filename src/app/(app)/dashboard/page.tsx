@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { KanbanIcon, ListIcon } from "@/components/icons";
+import PageHeading, { CreateProjectButton } from "@/components/layout/page-heading";
 import KanbanBoard from "@/components/tasks/kanban-board";
 import TaskList from "@/components/tasks/task-list";
 import { MOCK_TASKS, MOCK_USER } from "@/lib/tasks";
@@ -18,23 +19,11 @@ const views = [
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
     <div className="mx-auto w-full max-w-[1240px] px-6 py-20">
-      <div className="mb-12 flex flex-wrap items-start justify-between gap-6">
-        <div>
-          <h1 className="font-manrope mb-4 text-2xl font-semibold">Tableau de bord</h1>
-          <p className="text-lg">
-            Bonjour {MOCK_USER.firstName} {MOCK_USER.lastName}, voici un aperçu de vos
-            projets et tâches
-          </p>
-        </div>
-
-        {/* TODO : ouvrir la création de projet */}
-        <button
-          type="button"
-          className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-8 text-white transition-colors hover:bg-black"
-        >
-          + Créer un projet
-        </button>
-      </div>
+      <PageHeading
+        title="Tableau de bord"
+        subtitle={`Bonjour ${MOCK_USER.firstName} ${MOCK_USER.lastName}, voici un aperçu de vos projets et tâches`}
+        action={<CreateProjectButton />}
+      />
 
       {/* La partie qui lit l'URL (?view=…) est rendue à la demande, le reste est pré-rendu. */}
       <Suspense fallback={<p className="text-grey-600">Chargement des tâches…</p>}>
