@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeftIcon, SparkleIcon } from "@/components/icons";
+import { ArrowLeftIcon } from "@/components/icons";
+import AiTaskDialog from "@/components/projects/ai-task-dialog";
 import CreateTaskDialog from "@/components/projects/create-task-dialog";
 import ProjectTasks from "@/components/projects/project-tasks";
 import PersonChip from "@/components/ui/person-chip";
@@ -63,14 +64,7 @@ async function ProjectDetail({
 
         <div className="flex gap-2">
           <CreateTaskDialog members={[project.owner, ...project.members]} />
-          {/* TODO : fonctionnalité IA */}
-          <button
-            type="button"
-            className="flex h-[50px] items-center gap-2 rounded-[10px] bg-dark-orange px-6 text-white transition-opacity hover:opacity-90"
-          >
-            <SparkleIcon />
-            IA
-          </button>
+          <AiTaskDialog />
         </div>
       </div>
 
