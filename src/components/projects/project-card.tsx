@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TeamIcon } from "@/components/icons";
 import Avatar from "@/components/ui/avatar";
 import { getInitials, type Project } from "@/lib/projects";
@@ -10,9 +11,16 @@ export default function ProjectCard({ project }: { project: Project }) {
   const teamSize = project.members.length + 1; // membres + propriétaire
 
   return (
-    // TODO : rendre la carte cliquable vers le détail du projet quand la page existera
-    <article className="flex flex-col rounded-[10px] border border-grey-200 bg-white px-[34px] py-[30px]">
-      <h2 className="font-manrope mb-2 text-lg font-semibold">{project.name}</h2>
+    <article className="relative flex flex-col rounded-[10px] border border-grey-200 bg-white px-[34px] py-[30px] transition-colors focus-within:border-dark-orange hover:border-dark-orange">
+      <h2 className="font-manrope mb-2 text-lg font-semibold">
+        {/* Le lien couvre toute la carte grâce à after:absolute after:inset-0 */}
+        <Link
+          href={`/projects/${project.id}`}
+          className="outline-none after:absolute after:inset-0 after:content-['']"
+        >
+          {project.name}
+        </Link>
+      </h2>
       <p className="mb-8 text-grey-600">{project.description}</p>
 
       <div className="mb-2 flex items-center justify-between text-xs">

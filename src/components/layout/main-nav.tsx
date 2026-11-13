@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { DashboardIcon, FolderIcon } from "@/components/icons";
 
 const links = [
@@ -9,14 +10,12 @@ const links = [
   { href: "/projects", label: "Projets", Icon: FolderIcon },
 ];
 
-/** Navigation principale : l'onglet de la page courante est en noir. */
-export default function MainNav() {
-  const pathname = usePathname();
-
+/** Liens de navigation ; `pathname` sert à mettre l'onglet courant en noir. */
+function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav className="flex items-center gap-4">
       {links.map(({ href, label, Icon }) => {
-        const active = pathname.startsWith(href);
+        const active = pathname?.startsWith(href) ?? false;
         return (
           <Link
             key={href}
@@ -34,5 +33,22 @@ export default function MainNav() {
         );
       })}
     </nav>
+  );
+}
+
+function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
+/**
+ * Navigation principale.
+ * L'URL n'est pas connue au build sur les pages à paramètre (/projects/[id]) :
+ * on affiche d'abord les liens sans onglet actif, puis l'onglet actif dès que l'URL est lue.
+ */
+export default function MainNav() {
+  return (
+    <Suspense fallback={<NavLinks pathname={null} />}>
+      <ActiveNavLinks />
+    </Suspense>
   );
 }
