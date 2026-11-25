@@ -20,6 +20,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Configuration
+
+Copy `.env.example` to `.env.local`, then set:
+
+- `API_URL`: base URL of the Abricot backend (`http://localhost:8000` in development).
+- `SESSION_SECRET`: random string of at least 32 characters used to encrypt the session cookie.
+
+The backend Swagger documentation is available at `http://localhost:8000/api-docs` when the backend is running.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

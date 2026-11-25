@@ -34,9 +34,6 @@ export const STATUS_CONFIG: Record<
 
 export const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "done"];
 
-// TODO : remplacer ces données d'exemple par un appel à l'API.
-export const MOCK_USER = { firstName: "Alice", lastName: "Dupont" };
-
 const statuses: TaskStatus[] = [
   "todo", "in_progress", "todo", "todo", "todo", "todo",
   "in_progress", "in_progress", "in_progress",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AuthForm from "@/components/auth/auth-form";
 import AuthLayout from "@/components/auth/auth-layout";
+import { registerAction } from "@/lib/auth/actions";
 
 export const metadata: Metadata = {
   title: "Inscription | Abricot",
@@ -24,7 +25,12 @@ export default function RegisterPage() {
         </p>
       }
     >
-      <AuthForm submitLabel="S’inscrire" passwordAutoComplete="new-password" />
+      <AuthForm
+        action={registerAction}
+        submitLabel="S’inscrire"
+        passwordAutoComplete="new-password"
+        showName
+      />
     </AuthLayout>
   );
 }

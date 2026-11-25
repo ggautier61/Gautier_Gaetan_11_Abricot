@@ -18,7 +18,6 @@ export default function Header({ initials }: HeaderProps) {
 
         <MainNav />
 
-        {/* TODO : lien vers le profil / menu utilisateur */}
         <Avatar initials={initials} className="size-[65px] text-sm" />
       </div>
     </header>

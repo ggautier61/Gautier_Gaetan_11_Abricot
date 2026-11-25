@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import AuthForm from "@/components/auth/auth-form";
 import AuthLayout from "@/components/auth/auth-layout";
+import { loginAction } from "@/lib/auth/actions";
 
 export const metadata: Metadata = {
   title: "Connexion | Abricot",
 };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthLayout
       title="Connexion"
@@ -24,14 +26,34 @@ export default function LoginPage() {
         </p>
       }
     >
-      <AuthForm submitLabel="Se connecter" passwordAutoComplete="current-password">
-        <Link
-          href="/forgot-password"
-          className="mt-6 self-center text-dark-orange underline underline-offset-2 hover:opacity-80"
-        >
-          Mot de passe oublié?
-        </Link>
-      </AuthForm>
+      <Suspense
+        fallback={
+          <AuthForm
+            action={loginAction}
+            submitLabel="Se connecter"
+            passwordAutoComplete="current-password"
+          />
+        }
+      >
+        <LoginForm searchParams={searchParams} />
+      </Suspense>
     </AuthLayout>
+  );
+}
+
+async function LoginForm({
+  searchParams,
+}: {
+  searchParams: PageProps<"/login">["searchParams"];
+}) {
+  const { next } = await searchParams;
+
+  return (
+    <AuthForm
+      action={loginAction}
+      submitLabel="Se connecter"
+      passwordAutoComplete="current-password"
+      next={typeof next === "string" ? next : undefined}
+    />
   );
 }

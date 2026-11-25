@@ -5,7 +5,8 @@ import { KanbanIcon, ListIcon } from "@/components/icons";
 import PageHeading, { CreateProjectButton } from "@/components/layout/page-heading";
 import KanbanBoard from "@/components/tasks/kanban-board";
 import TaskList from "@/components/tasks/task-list";
-import { MOCK_TASKS, MOCK_USER } from "@/lib/tasks";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { MOCK_TASKS } from "@/lib/tasks";
 
 export const metadata: Metadata = {
   title: "Tableau de bord | Abricot",
@@ -19,17 +20,34 @@ const views = [
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
     <div className="mx-auto w-full max-w-[1240px] px-6 py-20">
-      <PageHeading
-        title="Tableau de bord"
-        subtitle={`Bonjour ${MOCK_USER.firstName} ${MOCK_USER.lastName}, voici un aperçu de vos projets et tâches`}
-        action={<CreateProjectButton />}
-      />
+      <Suspense
+        fallback={
+          <PageHeading
+            title="Tableau de bord"
+            subtitle="Bonjour, voici un aperçu de vos projets et tâches"
+            action={<CreateProjectButton />}
+          />
+        }
+      >
+        <DashboardHeading />
+      </Suspense>
 
-      {/* La partie qui lit l'URL (?view=…) est rendue à la demande, le reste est pré-rendu. */}
       <Suspense fallback={<p className="text-grey-600">Chargement des tâches…</p>}>
         <TasksView searchParams={props.searchParams} />
       </Suspense>
     </div>
+  );
+}
+
+async function DashboardHeading() {
+  const user = await getCurrentUser();
+
+  return (
+    <PageHeading
+      title="Tableau de bord"
+      subtitle={`Bonjour ${user.name ?? user.email}, voici un aperçu de vos projets et tâches`}
+      action={<CreateProjectButton />}
+    />
   );
 }
 
@@ -38,7 +56,6 @@ async function TasksView({
 }: {
   searchParams: PageProps<"/dashboard">["searchParams"];
 }) {
-  // La vue est dans l'URL (?view=kanban) : on peut la partager ou la mettre en favori.
   const { view } = await searchParams;
   const currentView = view === "kanban" ? "kanban" : "list";
 
