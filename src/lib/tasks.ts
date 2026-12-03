@@ -1,4 +1,6 @@
-export type TaskStatus = "todo" | "in_progress" | "done";
+export type TaskStatus = "todo" | "in_progress" | "done" | "cancelled";
+
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
 export type Task = {
   id: string;
@@ -30,9 +32,22 @@ export const STATUS_CONFIG: Record<
     columnTitle: "Terminées",
     badgeClass: "bg-success-green-light text-success-green",
   },
+  cancelled: {
+    label: "Annulée",
+    columnTitle: "Annulées",
+    badgeClass: "bg-grey-200 text-grey-600",
+  },
 };
 
 export const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "done"];
+
+/** Libellé des priorités renvoyées par l'IA. */
+export const PRIORITY_CONFIG: Record<TaskPriority, { label: string }> = {
+  LOW: { label: "Basse" },
+  MEDIUM: { label: "Moyenne" },
+  HIGH: { label: "Haute" },
+  URGENT: { label: "Urgente" },
+};
 
 const statuses: TaskStatus[] = [
   "todo", "in_progress", "todo", "todo", "todo", "todo",

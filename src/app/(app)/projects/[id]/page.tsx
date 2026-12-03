@@ -7,7 +7,8 @@ import AiTaskDialog from "@/components/projects/ai-task-dialog";
 import CreateTaskDialog from "@/components/projects/create-task-dialog";
 import ProjectTasks from "@/components/projects/project-tasks";
 import PersonChip from "@/components/ui/person-chip";
-import { getProject } from "@/lib/projects";
+import { getProject } from "@/lib/api/projects";
+import { getSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Projet | Abricot",
@@ -30,7 +31,10 @@ async function ProjectDetail({
   params: PageProps<"/projects/[id]">["params"];
 }) {
   const { id } = await params;
-  const project = await getProject(id);
+  const session = await getSession();
+  const project = session
+    ? await getProject(id, session.token).catch(() => undefined)
+    : undefined;
   if (!project) notFound();
 
   const contributorCount = project.members.length + 1; // membres + propriétaire
@@ -63,8 +67,8 @@ async function ProjectDetail({
         </div>
 
         <div className="flex gap-2">
-          <CreateTaskDialog members={[project.owner, ...project.members]} />
-          <AiTaskDialog />
+          <CreateTaskDialog projectId={project.id} members={[project.owner, ...project.members]} />
+          <AiTaskDialog projectId={project.id} />
         </div>
       </div>
 

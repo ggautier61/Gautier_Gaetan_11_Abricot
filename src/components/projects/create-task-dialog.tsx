@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
+import { createTaskAction } from "@/lib/actions/tasks";
 import { getFullName, type ProjectMember } from "@/lib/projects";
 import { STATUS_CONFIG, STATUS_ORDER, type TaskStatus } from "@/lib/tasks";
 
@@ -11,12 +12,13 @@ const inputClass =
 const labelClass = "mb-2 block";
 
 type CreateTaskDialogProps = {
+  projectId: string;
   /** Personnes à qui la tâche peut être assignée. */
   members: ProjectMember[];
 };
 
 /** Bouton « Créer une tâche » + modale de création. */
-export default function CreateTaskDialog({ members }: CreateTaskDialogProps) {
+export default function CreateTaskDialog({ projectId, members }: CreateTaskDialogProps) {
   const formRef = useRef<HTMLFormElement>(null);
 
   const [title, setTitle] = useState("");
@@ -25,8 +27,11 @@ export default function CreateTaskDialog({ members }: CreateTaskDialogProps) {
   const [assigneeIds, setAssigneeIds] = useState<string[]>([]);
   const [status, setStatus] = useState<TaskStatus>("todo");
   const [assigneesOpen, setAssigneesOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = title.trim() !== "" && description.trim() !== "" && dueDate !== "";
+  const canSubmit =
+    title.trim() !== "" && description.trim() !== "" && dueDate !== "" && !isSaving;
   const selectedNames = members
     .filter((member) => assigneeIds.includes(member.id))
     .map(getFullName)
@@ -40,6 +45,8 @@ export default function CreateTaskDialog({ members }: CreateTaskDialogProps) {
     setAssigneeIds([]);
     setStatus("todo");
     setAssigneesOpen(false);
+    setError(null);
+    setIsSaving(false);
   }
 
   function toggleAssignee(id: string) {
@@ -48,19 +55,32 @@ export default function CreateTaskDialog({ members }: CreateTaskDialogProps) {
     );
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>, close: () => void) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>, close: () => void) {
     event.preventDefault();
     if (!canSubmit) return;
-    const newTask = {
-      title: title.trim(),
-      description: description.trim(),
-      dueDate,
-      assigneeIds,
-      status,
-    };
-    // TODO : envoyer newTask à l'API puis rafraîchir la liste des tâches.
-    void newTask;
-    close();
+
+    setIsSaving(true);
+    setError(null);
+    try {
+      const result = await createTaskAction({
+        projectId,
+        title: title.trim(),
+        description: description.trim(),
+        dueDate,
+        assigneeIds,
+        status,
+      });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      resetForm();
+      close();
+    } catch {
+      setError("Impossible de créer la tâche. Réessayez.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -197,12 +217,19 @@ export default function CreateTaskDialog({ members }: CreateTaskDialogProps) {
             </div>
           </fieldset>
 
+          {error && (
+            <p role="alert" className="text-xs text-error-red">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
             disabled={!canSubmit}
+            aria-busy={isSaving}
             className="mt-8 h-[50px] w-fit rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-grey-200 disabled:text-grey-600"
           >
-            + Ajouter une tâche
+            {isSaving ? "Ajout en cours…" : "+ Ajouter une tâche"}
           </button>
         </form>
       )}

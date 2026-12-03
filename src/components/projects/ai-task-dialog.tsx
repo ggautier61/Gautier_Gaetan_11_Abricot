@@ -3,35 +3,51 @@
 import { useState, type FormEvent } from "react";
 import { PencilIcon, SparkleIcon, TrashIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
-import { suggestTasks, type SuggestedTask } from "@/lib/ai";
+import { createTasksAction, generateTasksAction } from "@/lib/ai/actions";
+import type { GeneratedTask } from "@/lib/ai/types";
+import { PRIORITY_CONFIG, type TaskPriority } from "@/lib/tasks";
+
+type AiTaskDialogProps = {
+  projectId: string;
+};
 
 /**
  * Bouton « IA » + modale :
  * 1. l'utilisateur décrit les tâches voulues ;
  * 2. la liste des tâches proposées s'affiche (« Vos tâches... »), modifiables / supprimables ;
- * 3. « + Ajouter les tâches » les ajoute au projet.
+ * 3. « + Ajouter les tâches » les enregistre dans le projet.
  */
-export default function AiTaskDialog() {
+export default function AiTaskDialog({ projectId }: AiTaskDialogProps) {
   const [prompt, setPrompt] = useState("");
-  const [suggestions, setSuggestions] = useState<SuggestedTask[]>([]);
+  const [suggestions, setSuggestions] = useState<GeneratedTask[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = prompt.trim() !== "" && !isGenerating;
+  const canSubmit = prompt.trim() !== "" && !isGenerating && !isSaving;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSubmit) return;
+
     setIsGenerating(true);
+    setError(null);
     try {
-      const newTasks = await suggestTasks(prompt.trim());
-      setSuggestions((list) => [...list, ...newTasks]);
+      const result = await generateTasksAction(projectId, prompt.trim());
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setSuggestions((list) => [...list, ...result.tasks]);
       setPrompt("");
+    } catch {
+      setError("Une erreur est survenue lors de la génération. Réessayez.");
     } finally {
       setIsGenerating(false);
     }
   }
 
-  function updateSuggestion(updated: SuggestedTask) {
+  function updateSuggestion(updated: GeneratedTask) {
     setSuggestions((list) => list.map((task) => (task.id === updated.id ? updated : task)));
   }
 
@@ -39,12 +55,33 @@ export default function AiTaskDialog() {
     setSuggestions((list) => list.filter((task) => task.id !== id));
   }
 
-  function addTasks(close: () => void) {
-    // TODO : envoyer `suggestions` à l'API pour créer les tâches dans le projet.
-    close();
+  async function addTasks(close: () => void) {
+    setIsSaving(true);
+    setError(null);
+    try {
+      const result = await createTasksAction(projectId, suggestions);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      close();
+    } catch {
+      setError("Une erreur est survenue lors de l'ajout des tâches. Réessayez.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function reset() {
+    setPrompt("");
+    setSuggestions([]);
+    setError(null);
+    setIsGenerating(false);
+    setIsSaving(false);
   }
 
   const hasSuggestions = suggestions.length > 0;
+  const busy = isGenerating || isSaving;
 
   return (
     <Modal
@@ -54,10 +91,7 @@ export default function AiTaskDialog() {
           {hasSuggestions ? "Vos tâches..." : "Créer une tâche"}
         </>
       }
-      onClose={() => {
-        setPrompt("");
-        setSuggestions([]);
-      }}
+      onClose={reset}
       contentClassName="flex h-[min(800px,calc(100dvh-2rem))] flex-col pb-10"
       renderTrigger={(open) => (
         <button
@@ -81,6 +115,7 @@ export default function AiTaskDialog() {
                     <li key={task.id}>
                       <SuggestionCard
                         task={task}
+                        disabled={busy}
                         onSave={updateSuggestion}
                         onRemove={() => removeSuggestion(task.id)}
                       />
@@ -91,9 +126,10 @@ export default function AiTaskDialog() {
                   <button
                     type="button"
                     onClick={() => addTasks(close)}
-                    className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black"
+                    disabled={busy}
+                    className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    + Ajouter les tâches
+                    {isSaving ? "Ajout en cours…" : "+ Ajouter les tâches"}
                   </button>
                 </div>
               </>
@@ -107,8 +143,14 @@ export default function AiTaskDialog() {
           <div
             className={`pt-6 ${hasSuggestions ? "-mx-6 border-t border-grey-200 px-6 md:-mx-[56px] md:px-[56px]" : ""}`}
           >
+            {error && (
+              <p role="alert" className="mb-4 text-xs text-error-red">
+                {error}
+              </p>
+            )}
             <form
               onSubmit={handleSubmit}
+              aria-busy={busy}
               className="flex h-[60px] items-center gap-3 rounded-full bg-[#F9FAFB] pr-3 pl-6 focus-within:ring-1 focus-within:ring-dark-orange"
             >
               <label htmlFor="ai-task-prompt" className="sr-only">
@@ -120,7 +162,8 @@ export default function AiTaskDialog() {
                 onChange={(event) => setPrompt(event.target.value)}
                 placeholder="Décrivez les tâches que vous souhaitez ajouter..."
                 autoComplete="off"
-                className="h-full flex-1 bg-transparent text-xs outline-none placeholder:text-[#171717]"
+                disabled={busy}
+                className="h-full flex-1 bg-transparent text-xs outline-none placeholder:text-[#171717] disabled:opacity-60"
               />
               <button
                 type="submit"
@@ -139,16 +182,19 @@ export default function AiTaskDialog() {
 }
 
 type SuggestionCardProps = {
-  task: SuggestedTask;
-  onSave: (task: SuggestedTask) => void;
+  task: GeneratedTask;
+  disabled: boolean;
+  onSave: (task: GeneratedTask) => void;
   onRemove: () => void;
 };
 
 /** Carte d'une tâche proposée, avec modification sur place. */
-function SuggestionCard({ task, onSave, onRemove }: SuggestionCardProps) {
+function SuggestionCard({ task, disabled, onSave, onRemove }: SuggestionCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
+  const [priority, setPriority] = useState<TaskPriority>(task.priority);
+  const [dueDate, setDueDate] = useState(task.dueDate ?? "");
 
   const fieldClass =
     "w-full rounded-[4px] border border-grey-200 px-3 py-2 outline-none focus:border-dark-orange";
@@ -159,7 +205,14 @@ function SuggestionCard({ task, onSave, onRemove }: SuggestionCardProps) {
         onSubmit={(event) => {
           event.preventDefault();
           if (!title.trim()) return;
-          onSave({ ...task, title: title.trim(), description: description.trim() });
+          onSave({
+            id: task.id,
+            title: title.trim(),
+            description: description.trim(),
+            priority,
+            assigneeIds: task.assigneeIds,
+            ...(dueDate ? { dueDate } : {}),
+          });
           setIsEditing(false);
         }}
         className="flex flex-col gap-3 rounded-[10px] border border-dark-orange px-8 py-6"
@@ -184,6 +237,31 @@ function SuggestionCard({ task, onSave, onRemove }: SuggestionCardProps) {
           onChange={(event) => setDescription(event.target.value)}
           className={fieldClass}
         />
+        <div className="flex flex-wrap gap-3">
+          <label className="flex flex-1 flex-col gap-1 text-xs">
+            Priorité
+            <select
+              value={priority}
+              onChange={(event) => setPriority(event.target.value as TaskPriority)}
+              className={fieldClass}
+            >
+              {(Object.keys(PRIORITY_CONFIG) as TaskPriority[]).map((value) => (
+                <option key={value} value={value}>
+                  {PRIORITY_CONFIG[value].label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-1 flex-col gap-1 text-xs">
+            Échéance
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+              className={fieldClass}
+            />
+          </label>
+        </div>
         <div className="flex gap-3 text-xs">
           <button
             type="submit"
@@ -196,6 +274,8 @@ function SuggestionCard({ task, onSave, onRemove }: SuggestionCardProps) {
             onClick={() => {
               setTitle(task.title);
               setDescription(task.description);
+              setPriority(task.priority);
+              setDueDate(task.dueDate ?? "");
               setIsEditing(false);
             }}
             className="h-9 rounded-[8px] px-4 text-grey-600 hover:bg-grey-200"
@@ -210,12 +290,23 @@ function SuggestionCard({ task, onSave, onRemove }: SuggestionCardProps) {
   return (
     <article className="rounded-[10px] border border-grey-200 px-8 py-7">
       <h3 className="font-manrope mb-3 text-lg font-semibold">{task.title}</h3>
-      <p className="mb-7 text-grey-600">{task.description}</p>
+      <p className="mb-4 text-grey-600">{task.description}</p>
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs">
+        <span className="rounded-full bg-light-orange px-3 py-1 text-dark-orange">
+          {PRIORITY_CONFIG[task.priority].label}
+        </span>
+        {task.dueDate && (
+          <span className="rounded-full bg-[#F3F4F6] px-3 py-1 text-grey-600">
+            Échéance : {task.dueDate}
+          </span>
+        )}
+      </div>
       <div className="flex items-center text-xs text-grey-600">
         <button
           type="button"
           onClick={onRemove}
-          className="flex items-center gap-1.5 hover:text-error-red"
+          disabled={disabled}
+          className="flex items-center gap-1.5 hover:text-error-red disabled:cursor-not-allowed disabled:opacity-60"
         >
           <TrashIcon width={14} height={14} />
           Supprimer
@@ -226,7 +317,8 @@ function SuggestionCard({ task, onSave, onRemove }: SuggestionCardProps) {
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="flex items-center gap-1.5 hover:text-dark-orange"
+          disabled={disabled}
+          className="flex items-center gap-1.5 hover:text-dark-orange disabled:cursor-not-allowed disabled:opacity-60"
         >
           <PencilIcon width={14} height={14} />
           Modifier

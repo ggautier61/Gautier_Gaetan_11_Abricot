@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  serverExternalPackages: ["llamaindex", "@llamaindex/google", "@google/genai"],
   turbopack: {
     rules: {
       "*.css": {
