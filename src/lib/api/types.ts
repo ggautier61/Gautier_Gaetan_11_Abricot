@@ -67,3 +67,14 @@ export type ApiCreateTaskInput = {
   dueDate?: string;
   assigneeIds?: string[];
 };
+
+export type ApiCreateProjectInput = {
+  name: string;
+  description?: string;
+  contributors?: string[];
+};
+
+export type ApiUpdateProjectInput = {
+  name?: string;
+  description?: string;
+};

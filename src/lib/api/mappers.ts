@@ -32,7 +32,7 @@ function splitName(user: ApiUser): ProjectMember {
   const fallback = user.email.split("@")[0] ?? "";
   const parts = (user.name?.trim() || fallback).split(/\s+/).filter(Boolean);
   const firstName = parts.shift() ?? "";
-  return { id: user.id, firstName, lastName: parts.join(" ") };
+  return { id: user.id, email: user.email, firstName, lastName: parts.join(" ") };
 }
 
 export function mapMember(user: ApiUser): ProjectMember {

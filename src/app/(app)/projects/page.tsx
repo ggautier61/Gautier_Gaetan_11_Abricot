@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import PageHeading, { CreateProjectButton } from "@/components/layout/page-heading";
+import PageHeading from "@/components/layout/page-heading";
 import ProjectCard from "@/components/projects/project-card";
+import ProjectDialog from "@/components/projects/project-dialog";
 import { getProjects } from "@/lib/api/projects";
 import { getSession } from "@/lib/auth/session";
 
@@ -15,7 +16,7 @@ export default function ProjectsPage() {
       <PageHeading
         title="Mes projets"
         subtitle="Gérez vos projets"
-        action={<CreateProjectButton />}
+        action={<ProjectDialog mode="create" />}
       />
 
       <Suspense fallback={<p className="text-grey-600">Chargement des projets…</p>}>

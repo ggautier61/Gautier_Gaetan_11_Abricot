@@ -19,15 +19,3 @@ export default function PageHeading({ title, subtitle, action }: PageHeadingProp
     </div>
   );
 }
-
-export function CreateProjectButton() {
-  return (
-    // TODO : ouvrir la création de projet
-    <button
-      type="button"
-      className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-8 text-white transition-colors hover:bg-black"
-    >
-      + Créer un projet
-    </button>
-  );
-}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { KanbanIcon, ListIcon } from "@/components/icons";
-import PageHeading, { CreateProjectButton } from "@/components/layout/page-heading";
+import PageHeading from "@/components/layout/page-heading";
+import ProjectDialog from "@/components/projects/project-dialog";
 import KanbanBoard from "@/components/tasks/kanban-board";
 import TaskList from "@/components/tasks/task-list";
 import { getCurrentUser } from "@/lib/auth/dal";
@@ -25,7 +26,7 @@ export default function DashboardPage(props: PageProps<"/dashboard">) {
           <PageHeading
             title="Tableau de bord"
             subtitle="Bonjour, voici un aperçu de vos projets et tâches"
-            action={<CreateProjectButton />}
+            action={<ProjectDialog mode="create" />}
           />
         }
       >
@@ -46,7 +47,7 @@ async function DashboardHeading() {
     <PageHeading
       title="Tableau de bord"
       subtitle={`Bonjour ${user.name ?? user.email}, voici un aperçu de vos projets et tâches`}
-      action={<CreateProjectButton />}
+      action={<ProjectDialog mode="create" />}
     />
   );
 }

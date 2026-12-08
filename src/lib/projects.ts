@@ -2,6 +2,7 @@ import type { TaskStatus } from "./tasks";
 
 export type ProjectMember = {
   id: string;
+  email: string;
   firstName: string;
   lastName: string;
 };

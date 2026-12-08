@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
 import AiTaskDialog from "@/components/projects/ai-task-dialog";
 import CreateTaskDialog from "@/components/projects/create-task-dialog";
+import ProjectDialog from "@/components/projects/project-dialog";
 import ProjectTasks from "@/components/projects/project-tasks";
 import PersonChip from "@/components/ui/person-chip";
 import { getProject } from "@/lib/api/projects";
@@ -54,13 +55,15 @@ async function ProjectDetail({
           <div>
             <div className="mb-3 flex items-baseline gap-3">
               <h1 className="font-manrope text-2xl font-semibold">{project.name}</h1>
-              {/* TODO : ouvrir la modification du projet */}
-              <button
-                type="button"
-                className="text-xs text-dark-orange underline underline-offset-2 hover:opacity-80"
-              >
-                Modifier
-              </button>
+              <ProjectDialog
+                mode="edit"
+                project={{
+                  id: project.id,
+                  name: project.name,
+                  description: project.description,
+                  contributors: project.members,
+                }}
+              />
             </div>
             <p className="text-lg text-grey-600">{project.description}</p>
           </div>
