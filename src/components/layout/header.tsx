@@ -18,7 +18,13 @@ export default function Header({ initials }: HeaderProps) {
 
         <MainNav />
 
-        <Avatar initials={initials} className="size-[65px] text-sm" />
+        <Link
+          href="/profil"
+          aria-label="Profil"
+          className="rounded-full outline-offset-4 hover:opacity-90"
+        >
+          <Avatar initials={initials} className="size-[65px] text-sm" />
+        </Link>
       </div>
     </header>
   );

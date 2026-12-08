@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { createTaskAction } from "@/lib/actions/tasks";
@@ -55,7 +55,7 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
     );
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>, close: () => void) {
+  async function handleSubmit(event: SubmitEvent, close: () => void) {
     event.preventDefault();
     if (!canSubmit) return;
 

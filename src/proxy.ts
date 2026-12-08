@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readSessionToken, SESSION_COOKIE } from "@/lib/auth/session-token";
 
-const protectedPrefixes = ["/dashboard", "/projects"];
+const protectedPrefixes = ["/dashboard", "/projects", "/profil"];
 const authRoutes = ["/", "/login", "/register"];
 
 export async function proxy(request: NextRequest) {
