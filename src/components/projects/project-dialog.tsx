@@ -54,7 +54,7 @@ export default function ProjectDialog(props: ProjectDialogProps) {
   const selectedNames = contributors.map(getFullName).join(", ");
   const triggerLabel = isEdit
     ? `${contributors.length} contributeur${contributors.length > 1 ? "s" : ""}`
-    : selectedNames || "Choisir des contributeurs";
+    : selectedNames || "Choisir un ou plusieurs contributeurs";
   const options = mergeContributors(initialContributors, results, contributors);
 
   useEffect(() => {

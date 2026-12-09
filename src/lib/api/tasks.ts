@@ -1,9 +1,10 @@
 import "server-only";
 
 import type { ProjectTask } from "../projects";
-import type { TaskStatus } from "../tasks";
+import { compareTasksByDueDate, type Task, type TaskStatus } from "../tasks";
 import { apiRequest } from "./client";
 import { STATUS_TO_API, mapTask } from "./mappers";
+import { getProjects } from "./projects";
 import type { ApiCreateTaskInput, ApiTask } from "./types";
 
 export async function getProjectTasks(projectId: string, token: string): Promise<ProjectTask[]> {
@@ -12,6 +13,34 @@ export async function getProjectTasks(projectId: string, token: string): Promise
     { token }
   );
   return tasks.map(mapTask);
+}
+
+export async function getAssignedTasksForUser(userId: string, token: string): Promise<Task[]> {
+  const projects = await getProjects(token);
+  const projectTasks = await Promise.all(
+    projects.map(async (project) => {
+      try {
+        const tasks = await getProjectTasks(project.id, token);
+        return tasks
+          .filter((task) => task.assignees.some((assignee) => assignee.id === userId))
+          .map((task) => ({
+            id: task.id,
+            projectId: project.id,
+            title: task.title,
+            description: task.description,
+            projectName: project.name,
+            dueDate: task.dueDate,
+            dueDateValue: task.dueDateValue,
+            commentCount: task.comments.length,
+            status: task.status,
+          }));
+      } catch {
+        return [] as Task[];
+      }
+    })
+  );
+
+  return projectTasks.flat().sort(compareTasksByDueDate);
 }
 
 export async function createTask(

@@ -6,8 +6,9 @@ import PageHeading from "@/components/layout/page-heading";
 import ProjectDialog from "@/components/projects/project-dialog";
 import KanbanBoard from "@/components/tasks/kanban-board";
 import TaskList from "@/components/tasks/task-list";
+import { getAssignedTasksForUser } from "@/lib/api/tasks";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { MOCK_TASKS } from "@/lib/tasks";
+import { getSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Tableau de bord | Abricot",
@@ -59,6 +60,13 @@ async function TasksView({
 }) {
   const { view } = await searchParams;
   const currentView = view === "kanban" ? "kanban" : "list";
+  const [session, user] = await Promise.all([getSession(), getCurrentUser()]);
+
+  if (!session) {
+    return <p className="text-grey-600">Votre session a expiré. Reconnectez-vous.</p>;
+  }
+
+  const tasks = await getAssignedTasksForUser(user.id, session.token).catch(() => null);
 
   return (
     <>
@@ -81,10 +89,14 @@ async function TasksView({
         })}
       </nav>
 
-      {currentView === "kanban" ? (
-        <KanbanBoard tasks={MOCK_TASKS} />
+      {tasks === null ? (
+        <p className="text-grey-600">
+          Impossible de charger vos tâches. Vérifiez que le serveur est démarré.
+        </p>
+      ) : currentView === "kanban" ? (
+        <KanbanBoard tasks={tasks} />
       ) : (
-        <TaskList tasks={MOCK_TASKS} />
+        <TaskList tasks={tasks} />
       )}
     </>
   );

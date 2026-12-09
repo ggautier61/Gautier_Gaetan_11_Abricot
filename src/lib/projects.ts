@@ -29,6 +29,7 @@ export type ProjectTask = {
   title: string;
   description: string;
   dueDate: string;
+  dueDateValue: string | null;
   status: TaskStatus;
   assignees: ProjectMember[];
   comments: TaskComment[];

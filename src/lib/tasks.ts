@@ -4,10 +4,12 @@ export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
 export type Task = {
   id: string;
+  projectId: string;
   title: string;
   description: string;
   projectName: string;
   dueDate: string;
+  dueDateValue: string | null;
   commentCount: number;
   status: TaskStatus;
 };
@@ -57,10 +59,19 @@ const statuses: TaskStatus[] = [
 
 export const MOCK_TASKS: Task[] = statuses.map((status, index) => ({
   id: String(index + 1),
+  projectId: "1",
   title: "Nom de la tâche",
   description: "Description de la tâche",
   projectName: "Nom du projet",
   dueDate: "9 mars",
+  dueDateValue: "2026-03-09",
   commentCount: 2,
   status,
 }));
+
+export function compareTasksByDueDate(a: Pick<Task, "dueDateValue">, b: Pick<Task, "dueDateValue">) {
+  if (!a.dueDateValue && !b.dueDateValue) return 0;
+  if (!a.dueDateValue) return 1;
+  if (!b.dueDateValue) return -1;
+  return a.dueDateValue.localeCompare(b.dueDateValue);
+}

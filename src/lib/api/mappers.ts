@@ -59,6 +59,7 @@ export function mapTask(task: ApiTask): ProjectTask {
     title: task.title,
     description: task.description ?? "",
     dueDate: formatDate(task.dueDate),
+    dueDateValue: task.dueDate ?? null,
     status: STATUS_FROM_API[task.status],
     assignees: (task.assignees ?? []).map((assignee) => splitName(assignee.user)),
     comments: (task.comments ?? []).map(mapComment),

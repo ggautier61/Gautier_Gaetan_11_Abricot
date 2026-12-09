@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarIcon, CommentIcon, FolderIcon } from "@/components/icons";
 import { STATUS_CONFIG, type Task, type TaskStatus } from "@/lib/tasks";
 
@@ -39,14 +40,13 @@ export function TaskMeta({ task }: { task: Task }) {
 /** Bouton « Voir » noir. */
 export function ViewTaskButton({ task }: { task: Task }) {
   return (
-    // TODO : ouvrir le détail de la tâche quand la page existera
-    <button
-      type="button"
+    <Link
+      href={`/projects/${task.projectId}`}
       aria-label={`Voir la tâche ${task.title}`}
-      className="h-[50px] w-[121px] shrink-0 rounded-[10px] bg-[#1F1F1F] text-white transition-colors hover:bg-black"
+      className="inline-flex h-[50px] w-[121px] shrink-0 items-center justify-center rounded-[10px] bg-[#1F1F1F] text-white transition-colors hover:bg-black"
     >
       Voir
-    </button>
+    </Link>
   );
 }
 
