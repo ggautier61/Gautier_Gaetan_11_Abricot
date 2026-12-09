@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type SubmitEvent } from "react";
+import { useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { createTaskAction } from "@/lib/actions/tasks";
@@ -11,27 +11,65 @@ const inputClass =
   "h-[53px] w-full rounded-[4px] border border-grey-200 bg-white px-4 outline-none focus:border-dark-orange";
 const labelClass = "mb-2 block";
 
+export type TaskFormValues = {
+  title: string;
+  description: string;
+  dueDate: string;
+  assigneeIds: string[];
+  status: TaskStatus;
+};
+
+const EMPTY_TASK: TaskFormValues = {
+  title: "",
+  description: "",
+  dueDate: "",
+  assigneeIds: [],
+  status: "todo",
+};
+
 type CreateTaskDialogProps = {
   projectId: string;
   /** Personnes à qui la tâche peut être assignée. */
   members: ProjectMember[];
+  mode?: "create" | "edit";
+  initialValues?: TaskFormValues;
+  onSave?: (values: TaskFormValues) => void | Promise<void>;
+  renderTrigger?: (open: () => void) => ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  title?: string;
+  submitLabel?: string;
 };
 
-/** Bouton « Créer une tâche » + modale de création. */
-export default function CreateTaskDialog({ projectId, members }: CreateTaskDialogProps) {
+/** Modale de création / modification d'une tâche. */
+export default function CreateTaskDialog({
+  projectId,
+  members,
+  mode = "create",
+  initialValues,
+  onSave,
+  renderTrigger,
+  open,
+  onOpenChange,
+  title,
+  submitLabel,
+}: CreateTaskDialogProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const baseId = useId();
+  const isEdit = mode === "edit";
+  const defaults = initialValues ?? EMPTY_TASK;
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [assigneeIds, setAssigneeIds] = useState<string[]>([]);
-  const [status, setStatus] = useState<TaskStatus>("todo");
+  const [formTitle, setFormTitle] = useState(defaults.title);
+  const [description, setDescription] = useState(defaults.description);
+  const [dueDate, setDueDate] = useState(defaults.dueDate);
+  const [assigneeIds, setAssigneeIds] = useState<string[]>(defaults.assigneeIds);
+  const [status, setStatus] = useState<TaskStatus>(defaults.status);
   const [assigneesOpen, setAssigneesOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const canSubmit =
-    title.trim() !== "" && description.trim() !== "" && dueDate !== "" && !isSaving;
+    formTitle.trim() !== "" && description.trim() !== "" && dueDate !== "" && !isSaving;
   const selectedNames = members
     .filter((member) => assigneeIds.includes(member.id))
     .map(getFullName)
@@ -39,11 +77,12 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
 
   function resetForm() {
     formRef.current?.reset();
-    setTitle("");
-    setDescription("");
-    setDueDate("");
-    setAssigneeIds([]);
-    setStatus("todo");
+    const next = initialValues ?? EMPTY_TASK;
+    setFormTitle(next.title);
+    setDescription(next.description);
+    setDueDate(next.dueDate);
+    setAssigneeIds(next.assigneeIds);
+    setStatus(next.status);
     setAssigneesOpen(false);
     setError(null);
     setIsSaving(false);
@@ -59,17 +98,24 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
     event.preventDefault();
     if (!canSubmit) return;
 
+    const values: TaskFormValues = {
+      title: formTitle.trim(),
+      description: description.trim(),
+      dueDate,
+      assigneeIds,
+      status,
+    };
+
     setIsSaving(true);
     setError(null);
     try {
-      const result = await createTaskAction({
-        projectId,
-        title: title.trim(),
-        description: description.trim(),
-        dueDate,
-        assigneeIds,
-        status,
-      });
+      if (isEdit) {
+        await onSave?.(values);
+        close();
+        return;
+      }
+
+      const result = await createTaskAction({ projectId, ...values });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -77,26 +123,41 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
       resetForm();
       close();
     } catch {
-      setError("Impossible de créer la tâche. Réessayez.");
+      setError(
+        isEdit
+          ? "Impossible d'enregistrer la tâche. Réessayez."
+          : "Impossible de créer la tâche. Réessayez.",
+      );
     } finally {
       setIsSaving(false);
     }
   }
 
+  const modalTitle = title ?? (isEdit ? "Modifier la tâche" : "Créer une tâche");
+  const modalSubmitLabel =
+    submitLabel ?? (isSaving ? (isEdit ? "Enregistrement…" : "Ajout en cours…") : isEdit ? "Enregistrer" : "+ Ajouter une tâche");
+
   return (
     <Modal
-      title="Créer une tâche"
+      title={modalTitle}
       onClose={resetForm}
       contentClassName="md:px-[70px]"
-      renderTrigger={(open) => (
-        <button
-          type="button"
-          onClick={open}
-          className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black"
-        >
-          Créer une tâche
-        </button>
-      )}
+      open={open}
+      onOpenChange={onOpenChange}
+      renderTrigger={
+        renderTrigger ??
+        (mode === "create"
+          ? (openModal) => (
+              <button
+                type="button"
+                onClick={openModal}
+                className="h-[50px] rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black"
+              >
+                Créer une tâche
+              </button>
+            )
+          : undefined)
+      }
     >
       {(close) => (
         <form
@@ -105,25 +166,25 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
           className="flex flex-col gap-6"
         >
           <div>
-            <label htmlFor="task-title" className={labelClass}>
+            <label htmlFor={`${baseId}-title`} className={labelClass}>
               Titre*
             </label>
             <input
-              id="task-title"
+              id={`${baseId}-title`}
               name="title"
               required
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              value={formTitle}
+              onChange={(event) => setFormTitle(event.target.value)}
               className={inputClass}
             />
           </div>
 
           <div>
-            <label htmlFor="task-description" className={labelClass}>
+            <label htmlFor={`${baseId}-description`} className={labelClass}>
               Description*
             </label>
             <input
-              id="task-description"
+              id={`${baseId}-description`}
               name="description"
               required
               value={description}
@@ -133,11 +194,11 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
           </div>
 
           <div>
-            <label htmlFor="task-due-date" className={labelClass}>
+            <label htmlFor={`${baseId}-due-date`} className={labelClass}>
               Échéance*
             </label>
             <input
-              id="task-due-date"
+              id={`${baseId}-due-date`}
               name="dueDate"
               type="date"
               required
@@ -148,15 +209,15 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
           </div>
 
           <div className="relative">
-            <span id="task-assignees-label" className={labelClass}>
+            <span id={`${baseId}-assignees-label`} className={labelClass}>
               Assigné à :
             </span>
             <button
               type="button"
-              aria-labelledby="task-assignees-label"
+              aria-labelledby={`${baseId}-assignees-label`}
               aria-expanded={assigneesOpen}
-              aria-controls="task-assignees-list"
-              onClick={() => setAssigneesOpen((open) => !open)}
+              aria-controls={`${baseId}-assignees-list`}
+              onClick={() => setAssigneesOpen((value) => !value)}
               className={`${inputClass} flex items-center justify-between gap-2 text-left text-xs`}
             >
               <span className={selectedNames ? "" : "text-grey-600"}>
@@ -171,7 +232,7 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
 
             {assigneesOpen && (
               <ul
-                id="task-assignees-list"
+                id={`${baseId}-assignees-list`}
                 className="absolute z-10 mt-1 w-full rounded-[4px] border border-grey-200 bg-white py-2 shadow-lg"
               >
                 {members.map((member) => (
@@ -229,7 +290,7 @@ export default function CreateTaskDialog({ projectId, members }: CreateTaskDialo
             aria-busy={isSaving}
             className="mt-8 h-[50px] w-fit rounded-[10px] bg-[#1F1F1F] px-5 text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-grey-200 disabled:text-grey-600"
           >
-            {isSaving ? "Ajout en cours…" : "+ Ajouter une tâche"}
+            {modalSubmitLabel}
           </button>
         </form>
       )}

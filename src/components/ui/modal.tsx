@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 type ModalProps = {
   /** Affiche le bouton d'ouverture ; reçoit la fonction `open`. */
-  renderTrigger: (open: () => void) => ReactNode;
+  renderTrigger?: (open: () => void) => ReactNode;
   title: ReactNode;
   /** Appelé à chaque fermeture (croix, Échap, clic sur le fond) : utile pour vider un formulaire. */
   onClose?: () => void;
@@ -12,6 +12,10 @@ type ModalProps = {
   children: (close: () => void) => ReactNode;
   /** Classes du conteneur interne (hauteur, mise en page…). */
   contentClassName?: string;
+  /** Mode contrôlé : état d'ouverture. */
+  open?: boolean;
+  /** Mode contrôlé : notifié à l'ouverture/fermeture. */
+  onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -24,10 +28,18 @@ export default function Modal({
   onClose,
   children,
   contentClassName = "",
+  open: controlledOpen,
+  onOpenChange,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [isOpen, setIsOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isOpen = controlledOpen ?? uncontrolledOpen;
+
+  function setOpen(next: boolean) {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  }
 
   // Synchronise l'état React avec l'élément <dialog> du navigateur.
   useEffect(() => {
@@ -37,19 +49,19 @@ export default function Modal({
     if (!isOpen && dialog.open) dialog.close();
   }, [isOpen]);
 
-  const open = () => setIsOpen(true);
-  const close = () => setIsOpen(false);
+  const open = () => setOpen(true);
+  const close = () => setOpen(false);
 
   return (
     <>
-      {renderTrigger(open)}
+      {renderTrigger?.(open)}
 
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
         // Déclenché par Échap, par la croix ou par close() : on remet l'état à jour.
         onClose={() => {
-          setIsOpen(false);
+          setOpen(false);
           onClose?.();
         }}
         // Clic sur le fond assombri (en dehors du contenu) : ferme la modale.

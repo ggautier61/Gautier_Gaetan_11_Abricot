@@ -71,7 +71,7 @@ async function ProjectDetail({
 
         <div className="flex gap-2">
           <CreateTaskDialog projectId={project.id} members={[project.owner, ...project.members]} />
-          <AiTaskDialog projectId={project.id} />
+          <AiTaskDialog projectId={project.id} members={[project.owner, ...project.members]} />
         </div>
       </div>
 
