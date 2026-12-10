@@ -8,7 +8,7 @@ import { getFullName, type ProjectMember } from "@/lib/projects";
 import { STATUS_CONFIG, STATUS_ORDER, type TaskStatus } from "@/lib/tasks";
 
 const inputClass =
-  "h-[53px] w-full rounded-[4px] border border-grey-200 bg-white px-4 outline-none focus:border-dark-orange";
+  "h-[53px] w-full rounded-[4px] border border-grey-200 bg-white px-4 outline-none focus:border-dark-orange text-[12px]";
 const labelClass = "mb-2 block";
 
 export type TaskFormValues = {
@@ -136,7 +136,7 @@ export default function CreateTaskDialog({
     }
   }
 
-  const modalTitle = title ?? (isEdit ? "Modifier la tâche" : "Créer une tâche");
+  const modalTitle = title ?? (isEdit ? "Modifier" : "Créer une tâche");
   const modalSubmitLabel =
     submitLabel ?? (isSaving ? (isEdit ? "Enregistrement…" : "Ajout en cours…") : isEdit ? "Enregistrer" : "+ Ajouter une tâche");
 
@@ -170,7 +170,7 @@ export default function CreateTaskDialog({
         >
           <div>
             <label htmlFor={`${baseId}-title`} className={labelClass}>
-              Titre*
+              Titre
             </label>
             <input
               id={`${baseId}-title`}
@@ -184,7 +184,7 @@ export default function CreateTaskDialog({
 
           <div>
             <label htmlFor={`${baseId}-description`} className={labelClass}>
-              Description*
+              Description
             </label>
             <input
               id={`${baseId}-description`}
@@ -198,7 +198,7 @@ export default function CreateTaskDialog({
 
           <div>
             <label htmlFor={`${baseId}-due-date`} className={labelClass}>
-              Échéance*
+              Échéance
             </label>
             <input
               id={`${baseId}-due-date`}
@@ -258,12 +258,12 @@ export default function CreateTaskDialog({
           </div>
 
           <fieldset>
-            <legend className={labelClass}>Statut :</legend>
+            <legend className={`${labelClass} mb-4`}>Statut :</legend>
             <div className="flex flex-wrap gap-2">
               {STATUS_ORDER.map((value) => (
                 <label
                   key={value}
-                  className={`inline-flex h-[25px] cursor-pointer items-center rounded-full px-4 text-xs outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-dark-orange ${
+                  className={`inline-flex h-[25px] cursor-pointer items-center rounded-full px-4 ${labelClass} outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-dark-orange ${
                     STATUS_CONFIG[value].badgeClass
                   } ${status === value ? "ring-1 ring-current" : "opacity-80 hover:opacity-100"}`}
                 >
@@ -282,7 +282,7 @@ export default function CreateTaskDialog({
           </fieldset>
 
           {error && (
-            <p role="alert" className="text-xs text-error-red">
+            <p role="alert" className={`${labelClass} text-error-red`}>
               {error}
             </p>
           )}
