@@ -11,7 +11,7 @@ export default function ProjectCard({ project }: { project: Project }) {
   const teamSize = project.members.length + 1; // membres + propriétaire
 
   return (
-    <article className="relative flex flex-col rounded-[10px] border border-grey-200 bg-white px-[34px] py-[30px] transition-colors focus-within:border-dark-orange hover:border-dark-orange">
+    <article className="relative flex flex-col rounded-[10px] border border-grey-200 bg-white px-5 py-6 transition-colors focus-within:border-dark-orange hover:border-dark-orange md:px-[34px] md:py-[30px]">
       <h2 className="font-manrope mb-2 text-lg font-semibold">
         {/* Le lien couvre toute la carte grâce à after:absolute after:inset-0 */}
         <Link
@@ -45,7 +45,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         <TeamIcon width={14} height={14} />
         Équipe ({teamSize})
       </p>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <Avatar
           initials={getInitials(project.owner)}
           label={`${project.owner.firstName} ${project.owner.lastName}`}

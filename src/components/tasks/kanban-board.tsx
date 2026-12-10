@@ -23,7 +23,7 @@ export default function KanbanBoard({ tasks }: { tasks: Task[] }) {
               {columnTasks.map((task) => (
                 <li
                   key={task.id}
-                  className="rounded-[10px] border border-grey-200 px-10 py-6"
+                  className="rounded-[10px] border border-grey-200 px-4 py-6 md:px-10"
                 >
                   <div className="mb-2 flex items-start justify-between gap-3">
                     <TaskTitle>{task.title}</TaskTitle>

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardIcon, FolderIcon } from "@/components/icons";
 
-const links = [
+export const links = [
   { href: "/dashboard", label: "Tableau de bord", Icon: DashboardIcon },
   { href: "/projects", label: "Projets", Icon: FolderIcon },
 ];
@@ -13,7 +13,7 @@ const links = [
 /** Liens de navigation ; `pathname` sert à mettre l'onglet courant en noir. */
 function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav className="flex items-center gap-4">
+    <nav className="hidden items-center gap-4 md:flex">
       {links.map(({ href, label, Icon }) => {
         const active = pathname?.startsWith(href) ?? false;
         return (

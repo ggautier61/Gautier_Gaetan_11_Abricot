@@ -37,7 +37,7 @@ export default function ProfileForm({ firstName, lastName, email }: ProfileFormP
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-[640px] flex-col gap-6">
+    <form onSubmit={handleSubmit} className="flex max-w-full flex-col gap-6">
       
       <div>
         <label htmlFor="profile-last-name" className={labelClass}>

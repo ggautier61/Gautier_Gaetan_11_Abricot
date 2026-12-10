@@ -66,3 +66,44 @@ export async function updateTaskStatus(
     { method: "PUT", body: { status: STATUS_TO_API[status] }, token }
   );
 }
+
+export type ApiUpdateTaskInput = {
+  title: string;
+  description: string;
+  dueDate: string;
+  assigneeIds: string[];
+  status: TaskStatus;
+};
+
+export async function updateTask(
+  projectId: string,
+  taskId: string,
+  input: ApiUpdateTaskInput,
+  token: string
+): Promise<void> {
+  await apiRequest<unknown>(
+    `/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`,
+    {
+      method: "PUT",
+      body: {
+        title: input.title,
+        description: input.description,
+        dueDate: input.dueDate,
+        assigneeIds: input.assigneeIds,
+        status: STATUS_TO_API[input.status],
+      },
+      token,
+    }
+  );
+}
+
+export async function deleteTask(
+  projectId: string,
+  taskId: string,
+  token: string
+): Promise<void> {
+  await apiRequest<unknown>(
+    `/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`,
+    { method: "DELETE", token }
+  );
+}

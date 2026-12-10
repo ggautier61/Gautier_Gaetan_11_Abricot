@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function ProjectPage(props: PageProps<"/projects/[id]">) {
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-6 py-20">
+    <div className="mx-auto w-full max-w-[1240px] px-6 py-10 md:py-20">
       {/* L'identifiant du projet vient de l'URL : cette partie est rendue à la demande. */}
       <Suspense fallback={<p className="text-grey-600">Chargement du projet…</p>}>
         <ProjectDetail params={props.params} />
@@ -53,7 +53,7 @@ async function ProjectDetail({
             <ArrowLeftIcon />
           </Link>
           <div>
-            <div className="mb-3 flex items-baseline gap-3">
+            <div className="mb-3 flex flex-wrap items-baseline gap-3">
               <h1 className="font-manrope text-2xl font-semibold">{project.name}</h1>
               <ProjectDialog
                 mode="edit"
@@ -69,14 +69,14 @@ async function ProjectDetail({
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <CreateTaskDialog projectId={project.id} members={[project.owner, ...project.members]} />
           <AiTaskDialog projectId={project.id} members={[project.owner, ...project.members]} />
         </div>
       </div>
 
       {/* Contributeurs */}
-      <section className="mb-12 flex flex-wrap items-center justify-between gap-4 rounded-[10px] bg-[#F3F4F6] px-14 py-6">
+      <section className="mb-12 flex flex-wrap items-center justify-between gap-4 rounded-[10px] bg-[#F3F4F6] px-4 py-6 md:px-14">
         <h2 className="flex items-baseline gap-3">
           <span className="font-manrope text-lg font-semibold">Contributeurs</span>
           <span className="text-grey-600">{contributorCount} personnes</span>
@@ -89,7 +89,7 @@ async function ProjectDetail({
         </div>
       </section>
 
-      <ProjectTasks tasks={project.tasks} />
+      <ProjectTasks tasks={project.tasks} projectId={project.id} members={[project.owner, ...project.members]} />
     </>
   );
 }

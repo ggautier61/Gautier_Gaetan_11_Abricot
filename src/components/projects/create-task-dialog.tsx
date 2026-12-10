@@ -70,10 +70,11 @@ export default function CreateTaskDialog({
 
   const canSubmit =
     formTitle.trim() !== "" && description.trim() !== "" && dueDate !== "" && !isSaving;
-  const selectedNames = members
-    .filter((member) => assigneeIds.includes(member.id))
-    .map(getFullName)
-    .join(", ");
+  const assigneeCount = assigneeIds.length;
+  const assigneeLabel =
+    assigneeCount > 0
+      ? `${assigneeCount} collaborateur${assigneeCount > 1 ? "s" : ""}`
+      : null;
 
   function resetForm() {
     formRef.current?.reset();
@@ -122,11 +123,13 @@ export default function CreateTaskDialog({
       }
       resetForm();
       close();
-    } catch {
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
       setError(
-        isEdit
-          ? "Impossible d'enregistrer la tâche. Réessayez."
-          : "Impossible de créer la tâche. Réessayez.",
+        message ||
+          (isEdit
+            ? "Impossible d'enregistrer la tâche. Réessayez."
+            : "Impossible de créer la tâche. Réessayez."),
       );
     } finally {
       setIsSaving(false);
@@ -220,8 +223,8 @@ export default function CreateTaskDialog({
               onClick={() => setAssigneesOpen((value) => !value)}
               className={`${inputClass} flex items-center justify-between gap-2 text-left text-xs`}
             >
-              <span className={selectedNames ? "" : "text-grey-600"}>
-                {selectedNames || "Choisir un ou plusieurs collaborateurs"}
+              <span className={assigneeLabel ? "" : "text-grey-600"}>
+                {assigneeLabel ?? "Choisir un ou plusieurs collaborateurs"}
               </span>
               <ChevronDownIcon
                 width={20}

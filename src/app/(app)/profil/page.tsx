@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-6 py-20">
+    <div className="mx-auto w-full max-w-[1240px] px-6 py-10 md:py-20">
       <Suspense fallback={<p className="text-grey-600">Chargement du profil…</p>}>
         <ProfileSection />
       </Suspense>

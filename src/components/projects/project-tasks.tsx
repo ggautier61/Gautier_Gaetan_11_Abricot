@@ -7,7 +7,7 @@ import {
   ListIcon,
   SearchIcon,
 } from "@/components/icons";
-import type { ProjectTask } from "@/lib/projects";
+import type { ProjectMember, ProjectTask } from "@/lib/projects";
 import { STATUS_CONFIG, STATUS_ORDER, type TaskStatus } from "@/lib/tasks";
 import ProjectTaskCard from "./project-task-card";
 
@@ -18,8 +18,14 @@ const views: { value: View; label: string; Icon: typeof ListIcon }[] = [
   { value: "calendar", label: "Calendrier", Icon: CalendarIcon },
 ];
 
+type ProjectTasksProps = {
+  projectId: string;
+  members: ProjectMember[];
+  tasks: ProjectTask[];
+};
+
 /** Bloc « Tâches » du détail d'un projet : vue, filtre par statut, recherche. */
-export default function ProjectTasks({ tasks }: { tasks: ProjectTask[] }) {
+export default function ProjectTasks({ projectId, members, tasks }: ProjectTasksProps) {
   const [view, setView] = useState<View>("list");
   const [status, setStatus] = useState<TaskStatus | "">("");
   const [query, setQuery] = useState("");
@@ -99,7 +105,7 @@ export default function ProjectTasks({ tasks }: { tasks: ProjectTask[] }) {
         <ul className="mx-auto flex max-w-[1000px] flex-col gap-4">
           {visibleTasks.map((task) => (
             <li key={task.id}>
-              <ProjectTaskCard task={task} />
+              <ProjectTaskCard task={task} projectId={projectId} members={members} />
             </li>
           ))}
         </ul>

@@ -48,14 +48,14 @@ export default function TaskList({ tasks }: { tasks: Task[] }) {
           {visibleTasks.map((task) => (
             <li
               key={task.id}
-              className="flex items-end justify-between gap-6 rounded-[10px] border border-grey-200 px-10 py-6"
+              className="flex flex-col gap-4 rounded-[10px] border border-grey-200 px-4 py-4 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:py-6"
             >
               <div className="flex flex-col gap-2">
                 <TaskTitle>{task.title}</TaskTitle>
                 <p className="mb-4 text-xs text-grey-600">{task.description}</p>
                 <TaskMeta task={task} />
               </div>
-              <div className="flex flex-col items-end gap-6">
+              <div className="flex flex-col items-start gap-3 md:items-end md:gap-6">
                 <StatusBadge status={task.status} />
                 <ViewTaskButton task={task} />
               </div>

@@ -21,7 +21,7 @@ const views = [
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-6 py-20">
+    <div className="mx-auto w-full max-w-[1240px] px-6 py-10 md:py-20">
       <Suspense
         fallback={
           <PageHeading
