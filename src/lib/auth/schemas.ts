@@ -18,3 +18,9 @@ export const loginSchema = z.object({
   email: z.string().trim().email("Format d'email invalide"),
   password: z.string().min(1, "Le mot de passe est requis"),
 });
+
+export const updateProfileSchema = z.object({
+  firstName: z.string().trim().min(1, "Le prénom est requis"),
+  lastName: z.string().trim().min(1, "Le nom est requis"),
+  email: z.string().trim().email("Format d'email invalide"),
+});

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { AuthResult, AuthUser } from "./types";
+import type { AuthResult, AuthUser, UpdateProfileInput } from "./types";
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -74,4 +74,12 @@ export function loginUser(input: { email: string; password: string }) {
 
 export function getProfile(token: string) {
   return request<{ user: AuthUser }>("/auth/profile", { token });
+}
+
+export function updateProfile(token: string, input: UpdateProfileInput) {
+  return request<{ user: AuthUser }>("/auth/profile", {
+    method: "PUT",
+    body: JSON.stringify(input),
+    token,
+  });
 }

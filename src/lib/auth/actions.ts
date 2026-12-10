@@ -1,11 +1,21 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ZodError } from "zod";
-import { AuthApiError, loginUser, registerUser } from "@/lib/auth/api";
-import { loginSchema, registerSchema } from "@/lib/auth/schemas";
-import { createSession } from "@/lib/auth/session";
-import type { AuthActionState } from "@/lib/auth/types";
+import {
+  AuthApiError,
+  loginUser,
+  registerUser,
+  updateProfile,
+} from "@/lib/auth/api";
+import { loginSchema, registerSchema, updateProfileSchema } from "@/lib/auth/schemas";
+import { createSession, getSession } from "@/lib/auth/session";
+import type {
+  AuthActionState,
+  UpdateProfileField,
+  UpdateProfileResult,
+} from "@/lib/auth/types";
 
 function fieldErrorsFrom(error: ZodError): AuthActionState["fieldErrors"] {
   const errors: NonNullable<AuthActionState["fieldErrors"]> = {};
@@ -103,4 +113,60 @@ export async function registerAction(
 
   await createSession(result.token);
   redirect("/dashboard");
+}
+
+type UpdateProfileActionInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+function updateProfileFieldErrorsFrom(
+  error: ZodError
+): Partial<Record<UpdateProfileField, string>> {
+  const errors: Partial<Record<UpdateProfileField, string>> = {};
+
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (
+      (field === "firstName" || field === "lastName" || field === "email") &&
+      !errors[field]
+    ) {
+      errors[field] = issue.message;
+    }
+  }
+
+  return errors;
+}
+
+export async function updateProfileAction(
+  input: UpdateProfileActionInput
+): Promise<UpdateProfileResult> {
+  const session = await getSession();
+  if (!session) {
+    return { ok: false, error: "Votre session a expiré. Reconnectez-vous." };
+  }
+
+  const parsed = updateProfileSchema.safeParse({
+    firstName: input?.firstName,
+    lastName: input?.lastName,
+    email: input?.email,
+  });
+
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: updateProfileFieldErrorsFrom(parsed.error) };
+  }
+
+  const name = `${parsed.data.firstName} ${parsed.data.lastName}`.trim();
+
+  try {
+    const { user } = await updateProfile(session.token, {
+      name,
+      email: parsed.data.email,
+    });
+    refresh();
+    return { ok: true, user };
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
 }
