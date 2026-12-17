@@ -1,45 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Abricot — Application de gestion de tâches
 
-## Getting Started
+Application web développée avec [Next.js](https://nextjs.org) dans le cadre de ma formation Développeur IA (OpenClassrooms).
 
-First, run the development server:
+## Procédure d'installation
+
+### 1. Prérequis
+
+- [Node.js](https://nodejs.org/) version 20 ou supérieure (`npm` est inclus avec Node.js)
+- Le backend Abricot lancé en local (par défaut sur `http://localhost:8000`)
+
+### 2. Récupérer le projet
+
+Cloner le dépôt puis se placer dans le dossier du projet :
+
+```bash
+git clone <URL_DU_DEPOT>
+cd Abricot
+```
+
+> Remplacer `<URL_DU_DEPOT>` par l'URL du dépôt Git du projet.
+
+### 3. Installer les dépendances
+
+```bash
+npm install
+```
+
+### 4. Configurer les variables d'environnement
+
+Le projet contient un fichier **`.env.example`** qui sert de modèle. Il liste les variables d'environnement nécessaires, sans contenir de secrets.
+
+Copier ce fichier pour créer votre configuration locale `.env.local` :
+
+```bash
+# Windows (PowerShell)
+Copy-Item .env.example .env.local
+
+# macOS / Linux
+cp .env.example .env.local
+```
+
+Puis ouvrir `.env.local` et renseigner les valeurs :
+
+| Variable | Description | Exemple |
+| --- | --- | --- |
+| `API_URL` | URL du backend Abricot | `http://localhost:8000` |
+| `SESSION_SECRET` | Chaîne secrète d'au moins 32 caractères (sert à sécuriser la session) | `ma-chaine-secrete-aleatoire-de-32-caracteres` |
+| `AI_API_KEY` | *(Optionnel)* Clé API pour la génération de tâches par IA | votre clé API |
+| `AI_MODEL` | *(Optionnel)* Modèle IA utilisé | `gemini-3.5-flash-lite` |
+| `AI_EMBEDDING_MODEL` | *(Optionnel)* Modèle d'embedding utilisé | `gemini-embedding-001` |
+
+> Le fichier `.env.local` est ignoré par Git : vos secrets restent en local.
+
+### 5. Lancer l'application
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 6. Vérifier que l'application fonctionne
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Ouvrir [http://localhost:3000](http://localhost:3000) dans le navigateur : la page d'accueil s'affiche.
+- La documentation Swagger du backend est disponible sur [http://localhost:8000/api-docs](http://localhost:8000/api-docs) (lorsque le backend est lancé).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Commandes utiles
 
-## Configuration
-
-Copy `.env.example` to `.env.local`, then set:
-
-- `API_URL`: base URL of the Abricot backend (`http://localhost:8000` in development).
-- `SESSION_SECRET`: random string of at least 32 characters used to encrypt the session cookie.
-
-The backend Swagger documentation is available at `http://localhost:8000/api-docs` when the backend is running.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev    # Lancer le serveur de développement
+npm run build  # Construire l'application pour la production
+npm run start  # Lancer la version de production
+npm run lint   # Vérifier le code avec ESLint
+```
