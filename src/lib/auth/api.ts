@@ -54,6 +54,29 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return payload.data;
 }
 
+async function requestVoid(path: string, options: RequestOptions = {}): Promise<void> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+
+  const response = await fetch(getApiUrl(path), {
+    method: options.method ?? "GET",
+    body: options.body,
+    headers,
+    cache: "no-store",
+  });
+
+  const payload = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
+
+  if (!response.ok || !payload?.success) {
+    throw new AuthApiError(
+      payload?.message ?? "Impossible de contacter le service d'authentification",
+      response.status
+    );
+  }
+}
+
 export function registerUser(input: {
   name: string;
   email: string;
@@ -78,6 +101,17 @@ export function getProfile(token: string) {
 
 export function updateProfile(token: string, input: UpdateProfileInput) {
   return request<{ user: AuthUser }>("/auth/profile", {
+    method: "PUT",
+    body: JSON.stringify(input),
+    token,
+  });
+}
+
+export function updatePassword(
+  token: string,
+  input: { currentPassword: string; newPassword: string }
+) {
+  return requestVoid("/auth/password", {
     method: "PUT",
     body: JSON.stringify(input),
     token,

@@ -24,3 +24,18 @@ export const updateProfileSchema = z.object({
   lastName: z.string().trim().min(1, "Le nom est requis"),
   email: z.string().trim().email("Format d'email invalide"),
 });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Le mot de passe actuel est requis"),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "La confirmation est requise"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Les mots de passe ne correspondent pas",
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    path: ["newPassword"],
+    message: "Le nouveau mot de passe doit être différent de l'actuel",
+  });

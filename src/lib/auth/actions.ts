@@ -7,12 +7,21 @@ import {
   AuthApiError,
   loginUser,
   registerUser,
+  updatePassword,
   updateProfile,
 } from "@/lib/auth/api";
-import { loginSchema, registerSchema, updateProfileSchema } from "@/lib/auth/schemas";
+import {
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+} from "@/lib/auth/schemas";
 import { createSession, getSession } from "@/lib/auth/session";
 import type {
   AuthActionState,
+  ChangePasswordField,
+  ChangePasswordInput,
+  ChangePasswordResult,
   UpdateProfileField,
   UpdateProfileResult,
 } from "@/lib/auth/types";
@@ -166,6 +175,58 @@ export async function updateProfileAction(
     });
     refresh();
     return { ok: true, user };
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
+}
+
+function changePasswordFieldErrorsFrom(
+  error: ZodError
+): Partial<Record<ChangePasswordField, string>> {
+  const errors: Partial<Record<ChangePasswordField, string>> = {};
+
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (
+      (field === "currentPassword" ||
+        field === "newPassword" ||
+        field === "confirmPassword") &&
+      !errors[field]
+    ) {
+      errors[field] = issue.message;
+    }
+  }
+
+  return errors;
+}
+
+export async function changePasswordAction(
+  input: ChangePasswordInput
+): Promise<ChangePasswordResult> {
+  const session = await getSession();
+  if (!session) {
+    return { ok: false, error: "Votre session a expiré. Reconnectez-vous." };
+  }
+
+  const parsed = changePasswordSchema.safeParse({
+    currentPassword: input?.currentPassword,
+    newPassword: input?.newPassword,
+    confirmPassword: input?.confirmPassword,
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      fieldErrors: changePasswordFieldErrorsFrom(parsed.error),
+    };
+  }
+
+  try {
+    await updatePassword(session.token, {
+      currentPassword: parsed.data.currentPassword,
+      newPassword: parsed.data.newPassword,
+    });
+    return { ok: true };
   } catch (error) {
     return { ok: false, error: errorMessage(error) };
   }

@@ -30,3 +30,22 @@ export type UpdateProfileResult =
       error?: string;
       fieldErrors?: Partial<Record<UpdateProfileField, string>>;
     };
+
+export type ChangePasswordInput = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
+export type ChangePasswordField =
+  | "currentPassword"
+  | "newPassword"
+  | "confirmPassword";
+
+export type ChangePasswordResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error?: string;
+      fieldErrors?: Partial<Record<ChangePasswordField, string>>;
+    };
