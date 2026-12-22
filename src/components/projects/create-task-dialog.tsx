@@ -211,7 +211,7 @@ export default function CreateTaskDialog({
             />
           </div>
 
-          <div className="relative">
+          <div>
             <span id={`${baseId}-assignees-label`} className={labelClass}>
               Assigné à :
             </span>
@@ -236,7 +236,7 @@ export default function CreateTaskDialog({
             {assigneesOpen && (
               <ul
                 id={`${baseId}-assignees-list`}
-                className="absolute z-10 mt-1 w-full rounded-[4px] border border-grey-200 bg-white py-2 shadow-lg"
+                className="mt-1 max-h-56 w-full overflow-y-auto rounded-[4px] border border-grey-200 bg-white py-2 shadow-lg"
               >
                 {members.map((member) => (
                   <li key={member.id}>

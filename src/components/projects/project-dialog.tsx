@@ -234,7 +234,7 @@ export default function ProjectDialog(props: ProjectDialogProps) {
             />
           </div>
 
-          <div className="relative">
+          <div>
             <span id={contributorsLabelId} className={labelClass}>
               Contributeurs
             </span>
@@ -259,7 +259,7 @@ export default function ProjectDialog(props: ProjectDialogProps) {
             {isContributorsOpen && (
               <div
                 id={contributorsListId}
-                className="absolute z-20 mt-1 w-full rounded-[4px] border border-grey-200 bg-white shadow-lg"
+                className="mt-1 w-full rounded-[4px] border border-grey-200 bg-white shadow-lg"
               >
                 <div className="border-b border-grey-200 p-2">
                   <label htmlFor={searchId} className="sr-only">

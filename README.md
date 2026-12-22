@@ -14,11 +14,10 @@ Application web développée avec [Next.js](https://nextjs.org) dans le cadre de
 Cloner le dépôt puis se placer dans le dossier du projet :
 
 ```bash
-git clone <URL_DU_DEPOT>
+git clone https://github.com/ggautier61/Gautier_Gaetan_11_Abricot.git
 cd Abricot
 ```
 
-> Remplacer `<URL_DU_DEPOT>` par l'URL du dépôt Git du projet.
 
 ### 3. Installer les dépendances
 
