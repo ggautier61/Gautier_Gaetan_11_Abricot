@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type SubmitEvent } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import Avatar from "@/components/ui/avatar";
 import Modal from "@/components/ui/modal";
@@ -134,7 +134,7 @@ export default function ProjectDialog(props: ProjectDialogProps) {
     setIsContributorsOpen(true);
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>, close: () => void) {
+  async function handleSubmit(event: SubmitEvent, close: () => void) {
     event.preventDefault();
     if (!canSubmit) return;
 

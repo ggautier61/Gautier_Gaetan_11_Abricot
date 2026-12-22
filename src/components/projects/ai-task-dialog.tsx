@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { PencilIcon, SparkleIcon, TrashIcon } from "@/components/icons";
 import Modal from "@/components/ui/modal";
 import { createTasksAction, generateTasksAction } from "@/lib/ai/actions";
@@ -29,9 +29,9 @@ export default function AiTaskDialog({ projectId, members }: AiTaskDialogProps) 
 
   const canSubmit = prompt.trim() !== "" && !isGenerating && !isSaving;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit) return; 
 
     setIsGenerating(true);
     setError(null);
